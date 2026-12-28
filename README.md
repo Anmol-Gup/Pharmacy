@@ -18,7 +18,7 @@ npm run seed        # fictional demo pharmacy with 10 medicines
 npm run dev         # http://localhost:5180
 ```
 
-- Public page: http://localhost:5180/sharma
+- Public page: http://localhost:5180/demo
 - Owner dashboard: http://localhost:5180/admin (`owner@sharma-demo.example` / `Demo@12345`)
 
 `npm run db:reset` wipes the local database and reseeds it. `npm run db:stop` stops the containers.
@@ -58,7 +58,8 @@ Never give the secret key a `VITE_` prefix or add it to the web host.
 
 ## Owner demo
 
-`/demo` lets anyone try the whole owner dashboard without signing in. It copies the public data of the
+`/demo` is the demo pharmacy's customer page and the address in its QR code (`/sharma` redirects there).
+`/demo/owner` lets anyone try the whole owner dashboard without signing in. It copies the public data of the
 `sharma` pharmacy into the visitor's browser and never writes to the database. The copy is refreshed after a day or
 with **Start over**. Changes do not appear on other devices, so its QR code shows the original page; to show a change
 on a second phone, sign in as an owner. The screens are shared with the real dashboard; only `src/lib/demo.ts`

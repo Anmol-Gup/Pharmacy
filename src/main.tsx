@@ -10,7 +10,7 @@ import Medicines from './pages/admin/Medicines'
 import Overview from './pages/admin/Overview'
 import Profile from './pages/admin/Profile'
 import Qr from './pages/admin/Qr'
-import DemoRoot, { DemoDashboard, DemoPreview } from './pages/Demo'
+import DemoRoot, { DemoCustomer, DemoDashboard } from './pages/Demo'
 import Home from './pages/Home'
 import PublicPharmacy from './pages/PublicPharmacy'
 
@@ -35,7 +35,8 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/demo" element={<DemoRoot />}>
+          <Route path="/demo" element={<DemoCustomer />} />
+          <Route path="/demo/owner" element={<DemoRoot />}>
             <Route element={<DemoDashboard />}>
               <Route index element={<Overview />} />
               <Route path="profile" element={<Profile />} />
@@ -43,8 +44,9 @@ createRoot(document.getElementById('root')!).render(
               <Route path="import" element={<Import />} />
               <Route path="qr" element={<Qr />} />
             </Route>
-            <Route path="preview" element={<DemoPreview />} />
           </Route>
+          <Route path="/demo/preview" element={<Navigate to="/demo" replace />} />
+          <Route path="/sharma" element={<Navigate to="/demo" replace />} />
           <Route path="/pharmacy/:slug" element={<OldLink />} />
           <Route path="/:slug" element={<PublicPharmacy />} />
           <Route path="/admin" element={<AdminLayout />}>

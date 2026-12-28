@@ -10,10 +10,10 @@ export default function Home() {
         Owners keep it up to date from a dashboard.
       </p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Link className="btn btn-primary" to="/sharma">
+        <Link className="btn btn-primary" to="/demo">
           View the demo pharmacy
         </Link>
-        <Link className="btn btn-outline" to="/demo">
+        <Link className="btn btn-outline" to="/demo/owner">
           Try the owner demo
         </Link>
         <Link className="btn btn-outline" to="/admin">

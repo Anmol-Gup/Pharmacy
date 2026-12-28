@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ErrorState, Loading } from '../../components/ui'
 import { fail, loadMedicines, loadMyPharmacy, type Medicine, type Pharmacy, type StockUpdate } from '../../lib/data'
 import { databaseActions } from '../../lib/actions'
-import { supabase } from '../../lib/supabase'
+import { publicPath, supabase } from '../../lib/supabase'
 import Login from '../Login'
 import { Dashboard } from './Dashboard'
 
@@ -74,7 +74,7 @@ function Signed({ userId, email }: { userId: string; email: string }) {
       banner={error && <ErrorState message={error} onRetry={reload} />}
       buttons={
         <>
-          <Link className="btn btn-outline" to={`/${pharmacy.slug}`} target="_blank">View public page</Link>
+          <Link className="btn btn-outline" to={publicPath(pharmacy.slug)} target="_blank">View public page</Link>
           <button className="btn btn-outline" onClick={signOut}>Sign out</button>
         </>
       }

@@ -18,7 +18,7 @@ export default function Qr() {
   return (
     <>
       <h1 className="text-xl font-bold">QR code</h1>
-      {base === '/demo' && <Notice tone="info">Scanning this opens the original demo page, without the changes you made here.</Notice>}
+      {base === '/demo/owner' && <Notice tone="info">Scanning this opens the original demo page, without the changes you made here.</Notice>}
       {!pharmacy.published && <Notice tone="warning">Your page is not published yet. Customers who scan this will see “Pharmacy not found”.</Notice>}
       {local && (
         <Notice tone="warning">

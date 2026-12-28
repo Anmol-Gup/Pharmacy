@@ -11,8 +11,8 @@ export type AdminData = {
   medicines: Medicine[]
   history: StockUpdate[]
   actions: Actions
-  /** "/admin", or "/demo" for the browser-only demo. */
-  base: '/admin' | '/demo'
+  /** "/admin", or "/demo/owner" for the browser-only demo. */
+  base: '/admin' | '/demo/owner'
   reload: () => Promise<void>
   /** Shows a success message at the top of the dashboard. */
   notify: (message: string) => void

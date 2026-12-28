@@ -40,7 +40,7 @@ export default function Login() {
         <button className="btn btn-primary w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <div className="mt-6 border-t border-slate-200 pt-5">
-        <Link className="btn btn-outline w-full" to="/demo">Try the owner demo</Link>
+        <Link className="btn btn-outline w-full" to="/demo/owner">Try the owner demo</Link>
         <p className="mt-2 text-sm text-slate-500">No sign-in needed. Changes stay in your browser.</p>
       </div>
     </main>

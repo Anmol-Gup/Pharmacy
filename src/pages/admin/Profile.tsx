@@ -79,7 +79,7 @@ export default function Profile() {
       setPhoto(null)
       setRemovePhoto(false)
       await reload()
-      notify(base === '/demo' ? 'Profile saved. Open “See customer page” to check it.' : 'Profile saved. The public page now shows these details.')
+      notify(base === '/demo/owner' ? 'Profile saved. Open “See customer page” to check it.' : 'Profile saved. The public page now shows these details.')
     } catch (err) {
       setErrors({ form: (err as Error).message })
     } finally {
@@ -139,7 +139,7 @@ export default function Profile() {
               <div className="flex size-24 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-500">No photo</div>
             )}
             <div className="min-w-0">
-              <Field label="Pharmacist photograph" error={errors.photo} hint={base === '/demo' ? 'JPG, PNG or WebP. In this demo it stays in your browser.' : 'JPG, PNG or WebP. It is shown publicly.'}>
+              <Field label="Pharmacist photograph" error={errors.photo} hint={base === '/demo/owner' ? 'JPG, PNG or WebP. In this demo it stays in your browser.' : 'JPG, PNG or WebP. It is shown publicly.'}>
                 {(a) => (
                   <input
                     {...a}

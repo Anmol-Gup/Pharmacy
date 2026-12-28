@@ -1,10 +1,11 @@
-// The owner dashboard for anyone to try. It works on a copy kept in this browser.
+// The demo anyone can try: /demo is the customer page, /demo/owner the dashboard.
+// Only a visitor who changes something gets a copy, kept in their own browser.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useNavigate, useOutletContext } from 'react-router-dom'
 import { ErrorState, Loading, Notice } from '../components/ui'
-import { demoActions, freshCopy, keep, stored, type Copy } from '../lib/demo'
+import { demoActions, forget, freshCopy, keep, stored, type Copy } from '../lib/demo'
 import { Dashboard } from './admin/Dashboard'
-import { PharmacyPage } from './PublicPharmacy'
+import PublicPharmacy, { PharmacyPage } from './PublicPharmacy'
 
 type Demo = { copy: Copy; current: () => Copy; update: (next: Copy) => void; startOver: () => Promise<void> }
 
@@ -14,22 +15,26 @@ export default function DemoRoot() {
   // Actions read the latest copy from here, even before React re-renders.
   const latest = useRef(copy)
 
-  const update = useCallback((next: Copy) => {
+  const show = useCallback((next: Copy) => {
     latest.current = next
-    keep(next)
     setCopy(next)
   }, [])
+  const update = useCallback((next: Copy) => {
+    keep(next)
+    show(next)
+  }, [show])
 
   const startOver = useCallback(async () => {
     setError('')
     try {
       const next = await freshCopy()
-      if (next) update(next)
+      forget()
+      if (next) show(next)
       else setError('The demo pharmacy is not available right now.')
     } catch {
       setError('Could not load the demo. Check your connection and try again.')
     }
-  }, [update])
+  }, [show])
 
   useEffect(() => {
     document.title = 'Owner demo'
@@ -49,7 +54,7 @@ export function DemoDashboard() {
 
   return (
     <Dashboard
-      data={{ ...copy, base: '/demo', actions: demoActions(current, update), reload: async () => {} }}
+      data={{ ...copy, base: '/demo/owner', actions: demoActions(current, update), reload: async () => {} }}
       subtitle="Owner demo · DEMO DATA"
       version={copy.savedAt}
       message={message}
@@ -61,13 +66,13 @@ export function DemoDashboard() {
       }
       buttons={
         <>
-          <Link className="btn btn-primary" to="/demo/preview">See customer page</Link>
+          <Link className="btn btn-primary" to="/demo">See customer page</Link>
           <button
             className="btn btn-outline"
             onClick={async () => {
               setMessage('')
               await startOver()
-              navigate('/demo')
+              navigate('/demo/owner')
             }}
           >
             Start over
@@ -79,15 +84,27 @@ export function DemoDashboard() {
   )
 }
 
-export function DemoPreview() {
-  const { copy } = useOutletContext<Demo>()
+/** What a customer sees after scanning: the live page, or this visitor's own demo changes. */
+export function DemoCustomer() {
+  const [copy, setCopy] = useState(stored)
   return (
     <>
-      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-center gap-3 border-b border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-900">
-        <span>Preview with your demo changes. Only you can see them.</span>
-        <Link className="btn btn-outline" to="/demo">Back to demo</Link>
+      <div className="flex flex-wrap items-center justify-center gap-3 border-b border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-900">
+        <span>{copy ? 'Showing your demo changes. Only you can see them.' : 'Are you a pharmacy owner?'}</span>
+        <Link className="btn btn-outline" to="/demo/owner">Try the owner dashboard</Link>
+        {copy && (
+          <button
+            className="btn-link"
+            onClick={() => {
+              forget()
+              setCopy(null)
+            }}
+          >
+            Show the original
+          </button>
+        )}
       </div>
-      <PharmacyPage pharmacy={copy.pharmacy} medicines={copy.medicines} />
+      {copy ? <PharmacyPage pharmacy={copy.pharmacy} medicines={copy.medicines} /> : <PublicPharmacy slug="sharma" />}
     </>
   )
 }

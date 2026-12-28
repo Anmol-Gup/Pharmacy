@@ -67,6 +67,14 @@ const readAsDataUrl = (blob: Blob) =>
     reader.readAsDataURL(blob)
   })
 
+export function forget() {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    // Nothing was stored.
+  }
+}
+
 /** The same rules as the database functions, applied to the local copy. */
 export function demoActions(get: () => Copy, set: (next: Copy) => void): Actions {
   function record(medicines: Medicine[], source: StockUpdate['source'], note: string, counts: Partial<StockUpdate> = {}) {

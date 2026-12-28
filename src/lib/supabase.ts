@@ -17,4 +17,6 @@ export const photoUrl = (path: string | null) =>
   path?.startsWith('data:') ? path : path ? supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl : null
 
 export const siteUrl = () => (import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin).replace(/\/$/, '')
-export const publicUrl = (slug: string) => `${siteUrl()}/${slug}`
+// The demo pharmacy's customer page lives at /demo.
+export const publicPath = (slug: string) => (slug === 'sharma' ? '/demo' : `/${slug}`)
+export const publicUrl = (slug: string) => `${siteUrl()}${publicPath(slug)}`

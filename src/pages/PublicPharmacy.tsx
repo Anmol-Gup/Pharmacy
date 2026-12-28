@@ -8,8 +8,9 @@ import { photoUrl } from '../lib/supabase'
 
 type Data = { pharmacy: Pharmacy; medicines: Medicine[] }
 
-export default function PublicPharmacy() {
-  const { slug = '' } = useParams()
+export default function PublicPharmacy(props: { slug?: string }) {
+  const params = useParams()
+  const slug = props.slug ?? params.slug ?? ''
   const [data, setData] = useState<Data | null | undefined>(undefined)
   const [error, setError] = useState('')
 
