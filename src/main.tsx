@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
@@ -64,5 +65,7 @@ createRoot(document.getElementById('root')!).render(
         <ErrorState message="Supabase is not configured. Run “npm run env:local” or fill in .env.local (see README)." />
       </main>
     )}
+    {/* Counts page views on Vercel; does nothing useful elsewhere, so it is left out of local runs. */}
+    {import.meta.env.PROD && <Analytics />}
   </StrictMode>,
 )
