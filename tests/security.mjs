@@ -1,4 +1,5 @@
 // Row level security and write rules, checked against the local Supabase stack.
+import './local-env.mjs'
 import { createClient } from '@supabase/supabase-js'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -10,7 +11,7 @@ const seed = () => execFileSync('node', ['scripts/seed.mjs'], { stdio: 'ignore',
 seed()
 
 const client = () =>
-  createClient(process.env.SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false }, realtime: { transport: ws } })
+  createClient(process.env.SUPABASE_URL, process.env.VITE_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false }, realtime: { transport: ws } })
 const signIn = async (email, password) => {
   const c = client()
   must(await c.auth.signInWithPassword({ email, password }))

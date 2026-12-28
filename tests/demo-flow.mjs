@@ -1,4 +1,5 @@
 // Drives the whole demo in a real browser. Needs the local stack and Google Chrome.
+import './local-env.mjs'
 import jsQR from 'jsqr'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
@@ -15,7 +16,7 @@ const OUT = 'tests/screenshots'
 mkdirSync(OUT, { recursive: true })
 seed()
 
-const server = spawn('node_modules/.bin/vite', ['--port', '5181'], { stdio: 'ignore' })
+const server = spawn('node_modules/.bin/vite', ['--port', '5181', '--bypass-lock'], { stdio: 'ignore' })
 for (let i = 0; i < 60; i++) {
   if (await fetch(BASE).then((r) => r.ok, () => false)) break
   await new Promise((r) => setTimeout(r, 500))

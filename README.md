@@ -54,7 +54,7 @@ Do this only on a network you trust: the local demo password and Supabase keys a
    `OWNER_PASSWORD=... node scripts/create-owner.mjs owner@example.com "Pharmacy name"`
 5. Deploy `npm run build` output (`dist/`). Set the three `VITE_` variables on the host. `vercel.json` handles page routes.
 
-Never give the service role key a `VITE_` prefix or add it to the web host.
+Never give the secret key a `VITE_` prefix or add it to the web host.
 
 ## How it behaves
 
