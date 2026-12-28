@@ -11,6 +11,8 @@ export type AdminData = {
   pharmacy: Pharmacy
   medicines: Medicine[]
   history: StockUpdate[]
+  /** The login is public, so some actions are switched off. */
+  publicDemo: boolean
   reload: () => Promise<void>
   /** Shows a success message at the top of the dashboard. */
   notify: (message: string) => void
@@ -40,12 +42,13 @@ const NAV = [
   ['/admin/qr', 'QR code'],
 ]
 
-const signOut = () => supabase.auth.signOut()
+const signOut = () => supabase.auth.signOut({ scope: 'local' })
 
 function Dashboard({ userId, email }: { userId: string; email: string }) {
   const [data, setData] = useState<{ pharmacy: Pharmacy | null; medicines: Medicine[]; history: StockUpdate[] }>()
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [publicDemo, setPublicDemo] = useState(false)
 
   const reload = useCallback(async () => {
     try {
@@ -65,6 +68,7 @@ function Dashboard({ userId, email }: { userId: string; email: string }) {
 
   useEffect(() => {
     reload()
+    supabase.rpc('is_public_demo').then(({ data }) => setPublicDemo(data === true))
   }, [reload])
 
   if (!data)
@@ -119,9 +123,14 @@ function Dashboard({ userId, email }: { userId: string; email: string }) {
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
+        {publicDemo && (
+          <Notice tone="warning">
+            <strong>Shared demo.</strong> Other visitors see your changes. Everything is restored every hour.
+          </Notice>
+        )}
         {message && <Notice tone="success">{message}</Notice>}
         {error && <ErrorState message={error} onRetry={reload} />}
-        <Outlet context={{ ...data, pharmacy, reload, notify: (m: string) => { setMessage(m); window.scrollTo({ top: 0 }) } } satisfies AdminData} />
+        <Outlet context={{ ...data, pharmacy, publicDemo, reload, notify: (m: string) => { setMessage(m); window.scrollTo({ top: 0 }) } } satisfies AdminData} />
       </main>
     </div>
   )

@@ -208,6 +208,8 @@ try {
   await desk.screenshot({ path: `${OUT}/admin-mobile.png`, fullPage: true })
   await desk.getByRole('button', { name: 'Sign out' }).click()
   await desk.getByRole('heading', { name: 'Owner sign in' }).waitFor()
+  await desk.getByRole('button', { name: 'Try the owner demo' }).click()
+  await desk.getByRole('navigation', { name: 'Dashboard' }).waitFor()
   await phone.goto(`${BASE}/nope`)
   await phone.getByText('Pharmacy not found').waitFor()
   step('dashboard fits a phone, sign out works, unknown URL handled')

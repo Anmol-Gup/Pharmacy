@@ -26,7 +26,7 @@ async function toJpeg(file: File): Promise<Blob> {
 }
 
 export default function Profile() {
-  const { pharmacy, reload, notify } = useAdmin()
+  const { pharmacy, publicDemo, reload, notify } = useAdmin()
   const [form, setForm] = useState<ProfileInput & { hospital_mode: boolean; published: boolean }>(() => ({
     ...pharmacy,
     drug_licences: [...pharmacy.drug_licences],
@@ -155,6 +155,9 @@ export default function Profile() {
             ) : (
               <div className="flex size-24 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-500">No photo</div>
             )}
+            {publicDemo ? (
+              <p className="text-sm text-slate-500">Changing the photograph is switched off in the shared demo.</p>
+            ) : (
             <div className="min-w-0">
               <Field label="Pharmacist photograph" error={errors.photo} hint="JPG, PNG or WebP. It is shown publicly.">
                 {(a) => (
@@ -187,6 +190,7 @@ export default function Profile() {
                 </button>
               )}
             </div>
+            )}
           </div>
         </div>
       </section>
