@@ -18,7 +18,7 @@ npm run seed        # fictional demo pharmacy with 10 medicines
 npm run dev         # http://localhost:5180
 ```
 
-- Public page: http://localhost:5180/pharmacy/sharma-medical-store
+- Public page: http://localhost:5180/sharma
 - Owner dashboard: http://localhost:5180/admin (`owner@sharma-demo.example` / `Demo@12345`)
 
 `npm run db:reset` wipes the local database and reseeds it. `npm run db:stop` stops the containers.

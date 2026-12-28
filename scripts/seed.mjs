@@ -8,7 +8,7 @@ if (!password) {
   console.error('Set DEMO_PASSWORD to a strong password before seeding a hosted project.')
   process.exit(1)
 }
-const slug = 'sharma-medical-store'
+const slug = 'sharma'
 
 let user = await findUser(email)
 const existing = must(await admin.from('pharmacies').select('id,owner_id,is_demo').eq('slug', slug).maybeSingle())
@@ -89,5 +89,5 @@ must(
     .insert({ pharmacy_id: pharmacy.id, source: 'bulk', note: 'Demo data loaded', added: medicines.length, created_at: daysAgo(3) }),
 )
 
-console.log(`Demo pharmacy ready at /pharmacy/${slug}`)
+console.log(`Demo pharmacy ready at /${slug}`)
 console.log(`Owner: ${email}${isLocal ? ` / ${password}` : ''}`)

@@ -94,7 +94,7 @@ function Dashboard({ userId, email }: { userId: string; email: string }) {
               </p>
             </div>
             <div className="flex gap-2">
-              <Link className="btn btn-outline" to={`/pharmacy/${pharmacy.slug}`} target="_blank">View public page</Link>
+              <Link className="btn btn-outline" to={`/${pharmacy.slug}`} target="_blank">View public page</Link>
               <button className="btn btn-outline" onClick={signOut}>Sign out</button>
             </div>
           </div>

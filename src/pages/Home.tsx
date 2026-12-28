@@ -10,7 +10,7 @@ export default function Home() {
         Owners keep it up to date from a dashboard.
       </p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Link className="btn btn-primary" to="/pharmacy/sharma-medical-store">
+        <Link className="btn btn-primary" to="/sharma">
           View the demo pharmacy
         </Link>
         <Link className="btn btn-outline" to="/admin">

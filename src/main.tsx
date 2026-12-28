@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { Empty, ErrorState } from './components/ui'
 import './index.css'
 import { configured } from './lib/supabase'
@@ -21,13 +21,21 @@ const NotFound = () => (
   </main>
 )
 
+// Links and printed QR codes from before addresses were shortened keep working.
+const RENAMED: Record<string, string> = { 'sharma-medical-store': 'sharma' }
+function OldLink() {
+  const { slug = '' } = useParams()
+  return <Navigate to={`/${RENAMED[slug] ?? slug}`} replace />
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {configured ? (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/pharmacy/:slug" element={<PublicPharmacy />} />
+          <Route path="/pharmacy/:slug" element={<OldLink />} />
+          <Route path="/:slug" element={<PublicPharmacy />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Overview />} />
             <Route path="profile" element={<Profile />} />

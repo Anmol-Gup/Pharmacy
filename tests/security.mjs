@@ -33,7 +33,7 @@ execFileSync('node', ['scripts/create-owner.mjs', otherEmail, 'Isolation Test Ph
 const anon = client()
 const owner = await signIn('owner@sharma-demo.example', 'Demo@12345')
 const other = await signIn(otherEmail, 'Other@12345')
-const demo = must(await anon.from('pharmacies').select('id,name,pharmacist_photo_path').eq('slug', 'sharma-medical-store').single())
+const demo = must(await anon.from('pharmacies').select('id,name,pharmacist_photo_path').eq('slug', 'sharma').single())
 const mine = async () => must(await admin.from('medicines').select('*').eq('pharmacy_id', demo.id).order('name'))
 const first = (await mine())[0]
 const item = { name: 'Zed 1 mg', brand: 'Zed', generic_name: 'Sample', manufacturer: 'Example', category: 'Test', available: true }
