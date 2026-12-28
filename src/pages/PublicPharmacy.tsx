@@ -41,7 +41,7 @@ export default function PublicPharmacy() {
         <Empty title="Pharmacy not found">This address does not match a published pharmacy page. Please ask at the counter.</Empty>
       </main>
     )
-  return <Page {...data} />
+  return <PharmacyPage {...data} />
 }
 
 const Detail = ({ label, children }: { label: string; children: React.ReactNode }) => (
@@ -51,7 +51,7 @@ const Detail = ({ label, children }: { label: string; children: React.ReactNode 
   </div>
 )
 
-function Page({ pharmacy: p, medicines }: Data) {
+export function PharmacyPage({ pharmacy: p, medicines }: Data) {
   const filters = useStockFilters(medicines)
   const paged = usePaged(filters.rows, filters.key)
   const photo = photoUrl(p.pharmacist_photo_path)

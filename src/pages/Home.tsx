@@ -13,6 +13,9 @@ export default function Home() {
         <Link className="btn btn-primary" to="/sharma">
           View the demo pharmacy
         </Link>
+        <Link className="btn btn-outline" to="/demo">
+          Try the owner demo
+        </Link>
         <Link className="btn btn-outline" to="/admin">
           Owner sign in
         </Link>

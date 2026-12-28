@@ -2,15 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { StockFilters, useStockFilters } from '../../components/StockFilters'
 import { Confirm, Empty, Field, Modal, Notice, Pagination, usePaged } from '../../components/ui'
-import { fail, type Medicine } from '../../lib/data'
+import type { Medicine } from '../../lib/data'
 import { formatMoney } from '../../lib/format'
 import { downloadCsv, toPayload } from '../../lib/import'
-import { supabase } from '../../lib/supabase'
 import { checkMedicine, MEDICINE_FIELDS, type Errors, type MedicineInput } from '../../lib/validate'
-import { useAdmin } from './Layout'
+import { useStock } from './Layout'
 
 export default function Medicines() {
-  const { pharmacy, medicines, reload, notify } = useAdmin()
+  const { pharmacy, medicines, stock, privateDemo, reload, notify } = useStock()
   const filters = useStockFilters(medicines)
   const paged = usePaged(filters.rows, filters.key)
   const [editing, setEditing] = useState<Medicine | 'new' | null>(null)
@@ -24,7 +23,7 @@ export default function Medicines() {
     setBusyId(m.id)
     setError('')
     try {
-      fail((await supabase.rpc('set_availability', { medicine: m.id, is_available: !m.available })).error)
+      await stock.setAvailability(m.id, !m.available)
       await reload()
     } catch (e) {
       setError((e as Error).message)
@@ -40,7 +39,7 @@ export default function Medicines() {
           <button className="btn btn-outline" disabled={!medicines.length} onClick={() => downloadCsv('stock.csv', medicines, hospital)}>
             Export CSV
           </button>
-          <Link className="btn btn-outline" to="/admin/import">Bulk upload</Link>
+          {!privateDemo && <Link className="btn btn-outline" to="/admin/import">Bulk upload</Link>}
           <button className="btn btn-primary" onClick={() => setEditing('new')}>Add medicine</button>
         </div>
       </div>
@@ -49,7 +48,7 @@ export default function Medicines() {
 
       <div className="card">
         {medicines.length === 0 ? (
-          <Empty title="No medicines yet">Add your first medicine or upload a file.</Empty>
+          <Empty title="No medicines yet">Add your first medicine.</Empty>
         ) : (
           <>
             <StockFilters {...filters.props} />
@@ -132,7 +131,7 @@ export default function Medicines() {
           action="Delete"
           onClose={() => setDeleting(null)}
           onConfirm={async () => {
-            fail((await supabase.rpc('delete_medicine', { medicine: deleting.id })).error)
+            await stock.remove(deleting.id)
             await reload()
             notify(`${deleting.name} deleted.`)
           }}
@@ -143,7 +142,7 @@ export default function Medicines() {
 }
 
 function MedicineForm({ medicine, onClose, onSaved }: { medicine: Medicine | null; onClose: () => void; onSaved: (m: string) => Promise<void> }) {
-  const { pharmacy, medicines } = useAdmin()
+  const { pharmacy, medicines, stock } = useStock()
   const hospital = pharmacy.hospital_mode
   const [form, setForm] = useState<MedicineInput>({
     name: medicine?.name ?? '',
@@ -167,11 +166,7 @@ function MedicineForm({ medicine, onClose, onSaved }: { medicine: Medicine | nul
     if (Object.keys(found).length) return
     setBusy(true)
     try {
-      const { error } = await supabase.rpc('save_medicines', {
-        items: [{ ...toPayload(form, hospital), id: medicine?.id }],
-        src: medicine ? 'edit' : 'add',
-      })
-      fail(error)
+      await stock.save({ ...toPayload(form, hospital), id: medicine?.id }, medicine ? 'edit' : 'add')
       await onSaved(`${form.name.trim()} ${medicine ? 'updated' : 'added'}.`)
     } catch (err) {
       setErrors({ form: (err as Error).message })

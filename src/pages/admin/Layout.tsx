@@ -4,19 +4,22 @@ import { Link, NavLink, Outlet, useOutletContext } from 'react-router-dom'
 import { ErrorState, Loading, Notice } from '../../components/ui'
 import { fail, loadMedicines, loadMyPharmacy, type Medicine, type Pharmacy, type StockUpdate } from '../../lib/data'
 import { stockDue } from '../../lib/format'
+import { databaseStock, type StockActions } from '../../lib/stock'
 import { supabase } from '../../lib/supabase'
 import Login from '../Login'
 
-export type AdminData = {
+/** What the medicines screen needs. The private demo provides this without a database. */
+export type StockContext = {
   pharmacy: Pharmacy
   medicines: Medicine[]
-  history: StockUpdate[]
-  /** The login is public, so some actions are switched off. */
-  publicDemo: boolean
+  stock: StockActions
+  privateDemo: boolean
   reload: () => Promise<void>
   /** Shows a success message at the top of the dashboard. */
   notify: (message: string) => void
 }
+export type AdminData = StockContext & { history: StockUpdate[] }
+export const useStock = () => useOutletContext<StockContext>()
 export const useAdmin = () => useOutletContext<AdminData>()
 
 export default function AdminLayout() {
@@ -48,7 +51,6 @@ function Dashboard({ userId, email }: { userId: string; email: string }) {
   const [data, setData] = useState<{ pharmacy: Pharmacy | null; medicines: Medicine[]; history: StockUpdate[] }>()
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [publicDemo, setPublicDemo] = useState(false)
 
   const reload = useCallback(async () => {
     try {
@@ -68,7 +70,6 @@ function Dashboard({ userId, email }: { userId: string; email: string }) {
 
   useEffect(() => {
     reload()
-    supabase.rpc('is_public_demo').then(({ data }) => setPublicDemo(data === true))
   }, [reload])
 
   if (!data)
@@ -123,14 +124,9 @@ function Dashboard({ userId, email }: { userId: string; email: string }) {
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-        {publicDemo && (
-          <Notice tone="warning">
-            <strong>Shared demo.</strong> Other visitors see your changes. Everything is restored every hour.
-          </Notice>
-        )}
         {message && <Notice tone="success">{message}</Notice>}
         {error && <ErrorState message={error} onRetry={reload} />}
-        <Outlet context={{ ...data, pharmacy, publicDemo, reload, notify: (m: string) => { setMessage(m); window.scrollTo({ top: 0 }) } } satisfies AdminData} />
+        <Outlet context={{ ...data, pharmacy, stock: databaseStock, privateDemo: false, reload, notify: (m: string) => { setMessage(m); window.scrollTo({ top: 0 }) } } satisfies AdminData} />
       </main>
     </div>
   )

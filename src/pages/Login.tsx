@@ -1,12 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Field } from '../components/ui'
 import { supabase } from '../lib/supabase'
-
-// One-click demo sign-in. Always on against local Supabase. On a hosted site it needs both variables,
-// which makes that login public: run "npm run demo:public -- on" first.
-const local = import.meta.env.VITE_SUPABASE_URL === '/supabase'
-const demoEmail = import.meta.env.VITE_DEMO_EMAIL || (local ? 'owner@sharma-demo.example' : '')
-const demoPassword = import.meta.env.VITE_DEMO_PASSWORD || (local ? 'Demo@12345' : '')
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -22,13 +17,8 @@ export default function Login() {
     }
     setErrors(next)
     if (next.email || next.password) return
-    await signIn(email.trim(), password)
-  }
-
-  async function signIn(address: string, secret: string) {
     setBusy(true)
-    setErrors({})
-    const { error } = await supabase.auth.signInWithPassword({ email: address, password: secret })
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     if (error) {
       setErrors({ form: error.status === 400 ? 'Email or password is incorrect.' : 'Sign in failed. Please try again.' })
       setBusy(false)
@@ -49,14 +39,10 @@ export default function Login() {
         {errors.form && <p role="alert" className="text-sm text-red-700">{errors.form}</p>}
         <button className="btn btn-primary w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
-      {demoEmail && demoPassword && (
-        <div className="mt-6 border-t border-slate-200 pt-5">
-          <button type="button" className="btn btn-outline w-full" disabled={busy} onClick={() => signIn(demoEmail, demoPassword)}>
-            Try the owner demo
-          </button>
-          <p className="mt-2 text-sm text-slate-500">Uses a fictional pharmacy. Add, edit or delete medicines freely.</p>
-        </div>
-      )}
+      <div className="mt-6 border-t border-slate-200 pt-5">
+        <Link className="btn btn-outline w-full" to="/demo">Try the owner demo</Link>
+        <p className="mt-2 text-sm text-slate-500">No sign-in needed. Changes stay in your browser.</p>
+      </div>
     </main>
   )
 }

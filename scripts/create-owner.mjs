@@ -16,7 +16,7 @@ if (await findUser(email)) {
 const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'pharmacy'
 let slug = base
 // Page addresses the app itself uses.
-const reserved = ['admin', 'pharmacy', 'supabase', 'assets']
+const reserved = ['admin', 'demo', 'pharmacy', 'supabase', 'assets']
 for (let i = 2; reserved.includes(slug) || must(await admin.from('pharmacies').select('id').eq('slug', slug).maybeSingle()); i++) slug = `${base}-${i}`
 
 const { user } = must(await admin.auth.admin.createUser({ email, password, email_confirm: true }))

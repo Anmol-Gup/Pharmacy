@@ -56,17 +56,11 @@ Do this only on a network you trust: the local demo password and Supabase keys a
 
 Never give the secret key a `VITE_` prefix or add it to the web host.
 
-## Public demo login
+## Owner demo
 
-Lets visitors try the dashboard on the fictional pharmacy.
-
-1. `npm run demo:public -- on` saves the current demo data as the state to restore.
-2. Set `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` on the web host and redeploy. **Try the owner demo** appears.
-
-While on: data is restored every hour, the login and photograph cannot be changed, the page stays published
-and holds at most 50 medicines. Visitors can still type anything into the text fields until the next restore.
-`npm run demo:public -- reset` restores at once. To stop, remove the two variables and run `npm run demo:public -- off`.
-Turn it off before changing the demo data or password, then on again. `npm run seed` also turns it off.
+`/demo` lets anyone try adding, editing and deleting medicines without signing in. It copies the public data of the
+`sharma` pharmacy into the visitor's browser and never writes to the database. The copy is refreshed after a day or
+with **Start over**. Changes do not appear on other devices; to show that, sign in as an owner.
 
 ## How it behaves
 

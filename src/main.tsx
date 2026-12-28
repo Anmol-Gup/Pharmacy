@@ -10,6 +10,7 @@ import Medicines from './pages/admin/Medicines'
 import Overview from './pages/admin/Overview'
 import Profile from './pages/admin/Profile'
 import Qr from './pages/admin/Qr'
+import Demo, { DemoDashboard, DemoPreview } from './pages/Demo'
 import Home from './pages/Home'
 import PublicPharmacy from './pages/PublicPharmacy'
 
@@ -34,6 +35,12 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/demo" element={<Demo />}>
+            <Route element={<DemoDashboard />}>
+              <Route index element={<Medicines />} />
+            </Route>
+            <Route path="preview" element={<DemoPreview />} />
+          </Route>
           <Route path="/pharmacy/:slug" element={<OldLink />} />
           <Route path="/:slug" element={<PublicPharmacy />} />
           <Route path="/admin" element={<AdminLayout />}>

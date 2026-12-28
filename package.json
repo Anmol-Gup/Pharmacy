@@ -13,7 +13,6 @@
     "db:reset": "supabase db reset && npm run seed",
     "env:local": "node scripts/env-local.mjs",
     "seed": "node scripts/seed.mjs",
-    "demo:public": "node scripts/public-demo.mjs",
     "test": "node tests/security.mjs && node tests/demo-flow.mjs"
   },
   "dependencies": {
