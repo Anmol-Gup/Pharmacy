@@ -16,9 +16,6 @@ export default function Home() {
         <Link className="btn btn-outline" to="/demo/owner">
           Try the owner demo
         </Link>
-        <Link className="btn btn-outline" to="/admin">
-          Owner sign in
-        </Link>
       </div>
       <p className="mt-10 border-t border-slate-200 pt-4 text-sm text-slate-500">
         Not an official government portal. Not government-approved, and using it does not guarantee legal compliance.
