@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Confirm, Empty, Notice, Pagination, usePaged } from '../../components/ui'
-import { fail, type StockUpdate } from '../../lib/data'
+import type { StockUpdate } from '../../lib/data'
 import { daysUntilDue, formatDate, formatDateTime, stockDue } from '../../lib/format'
-import { supabase } from '../../lib/supabase'
 import { completion } from '../../lib/validate'
-import { useAdmin } from './Layout'
+import { useAdmin } from './Dashboard'
 
 const SOURCES: Record<StockUpdate['source'], string> = {
   add: 'Added',
@@ -17,7 +16,7 @@ const SOURCES: Record<StockUpdate['source'], string> = {
 }
 
 export default function Overview() {
-  const { pharmacy, medicines, history, reload, notify } = useAdmin()
+  const { pharmacy, medicines, history, actions, base, reload, notify } = useAdmin()
   const [confirming, setConfirming] = useState(false)
   const paged = usePaged(history, '')
   const profile = completion(pharmacy)
@@ -57,7 +56,7 @@ export default function Overview() {
           <p className="mt-2 text-sm text-slate-600">
             {profile.missing.length ? `Missing: ${profile.missing.join(', ')}.` : 'All standard fields are filled in.'}
           </p>
-          <Link className="btn-link mt-2 inline-flex items-center px-0" to="/admin/profile">Edit profile</Link>
+          <Link className="btn-link mt-2 inline-flex items-center px-0" to={`${base}/profile`}>Edit profile</Link>
         </section>
         <section className="card">
           <h2 className="font-bold">Weekly stock update</h2>
@@ -68,8 +67,8 @@ export default function Overview() {
             <button className="btn btn-primary" disabled={!medicines.length} onClick={() => setConfirming(true)}>
               Confirm stock is current
             </button>
-            <Link className="btn btn-outline" to="/admin/medicines">Update manually</Link>
-            <Link className="btn btn-outline" to="/admin/import">Bulk upload</Link>
+            <Link className="btn btn-outline" to={`${base}/medicines`}>Update manually</Link>
+            <Link className="btn btn-outline" to={`${base}/import`}>Bulk upload</Link>
           </div>
         </section>
       </div>
@@ -107,7 +106,7 @@ export default function Overview() {
           action="Yes, stock is current"
           onClose={() => setConfirming(false)}
           onConfirm={async () => {
-            fail((await supabase.rpc('confirm_stock')).error)
+            await actions.confirmStock()
             await reload()
             notify('Stock date updated.')
           }}

@@ -58,9 +58,11 @@ Never give the secret key a `VITE_` prefix or add it to the web host.
 
 ## Owner demo
 
-`/demo` lets anyone try adding, editing and deleting medicines without signing in. It copies the public data of the
+`/demo` lets anyone try the whole owner dashboard without signing in. It copies the public data of the
 `sharma` pharmacy into the visitor's browser and never writes to the database. The copy is refreshed after a day or
-with **Start over**. Changes do not appear on other devices; to show that, sign in as an owner.
+with **Start over**. Changes do not appear on other devices, so its QR code shows the original page; to show a change
+on a second phone, sign in as an owner. The screens are shared with the real dashboard; only `src/lib/demo.ts`
+replaces the database.
 
 ## How it behaves
 

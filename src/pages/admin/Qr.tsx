@@ -2,10 +2,10 @@ import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { ErrorState, Loading, Notice } from '../../components/ui'
 import { publicUrl } from '../../lib/supabase'
-import { useAdmin } from './Layout'
+import { useAdmin } from './Dashboard'
 
 export default function Qr() {
-  const { pharmacy } = useAdmin()
+  const { pharmacy, base } = useAdmin()
   const url = publicUrl(pharmacy.slug)
   const [image, setImage] = useState('')
   const [error, setError] = useState('')
@@ -18,6 +18,7 @@ export default function Qr() {
   return (
     <>
       <h1 className="text-xl font-bold">QR code</h1>
+      {base === '/demo' && <Notice tone="info">Scanning this opens the original demo page, without the changes you made here.</Notice>}
       {!pharmacy.published && <Notice tone="warning">Your page is not published yet. Customers who scan this will see “Pharmacy not found”.</Notice>}
       {local && (
         <Notice tone="warning">
@@ -40,7 +41,7 @@ export default function Qr() {
             <div className="flex flex-col gap-3">
               <a className="btn btn-primary" href={image} download={`${pharmacy.slug}-qr.png`}>Download PNG</a>
               <button className="btn btn-outline" onClick={() => window.print()}>Print counter poster</button>
-              <a className="btn btn-outline" href={url} target="_blank" rel="noreferrer">Open public page</a>
+              {base === '/admin' && <a className="btn btn-outline" href={url} target="_blank" rel="noreferrer">Open public page</a>}
             </div>
           </div>
         )

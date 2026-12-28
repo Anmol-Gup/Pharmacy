@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Field } from '../../components/ui'
-import { fail } from '../../lib/data'
-import { PHOTO_BUCKET, photoUrl, supabase } from '../../lib/supabase'
+import { photoUrl } from '../../lib/supabase'
 import { checkProfile, type Errors, type ProfileInput } from '../../lib/validate'
-import { useAdmin } from './Layout'
+import { useAdmin } from './Dashboard'
 
 /** Re-encoding through a canvas shrinks the file and drops camera metadata such as location. */
 async function toJpeg(file: File): Promise<Blob> {
@@ -26,7 +25,7 @@ async function toJpeg(file: File): Promise<Blob> {
 }
 
 export default function Profile() {
-  const { pharmacy, reload, notify } = useAdmin()
+  const { pharmacy, actions, base, reload, notify } = useAdmin()
   const [form, setForm] = useState<ProfileInput & { hospital_mode: boolean; published: boolean }>(() => ({
     ...pharmacy,
     drug_licences: [...pharmacy.drug_licences],
@@ -60,17 +59,9 @@ export default function Profile() {
     setErrors(found)
     if (Object.keys(found).length) return
     setBusy(true)
-    let uploaded: string | null = null
     try {
-      let path = removePhoto ? null : pharmacy.pharmacist_photo_path
-      if (photo) {
-        uploaded = `${pharmacy.id}/pharmacist-${Date.now()}.jpg`
-        fail((await supabase.storage.from(PHOTO_BUCKET).upload(uploaded, photo.blob, { contentType: 'image/jpeg' })).error)
-        path = uploaded
-      }
-      const { data, error } = await supabase
-        .from('pharmacies')
-        .update({
+      await actions.saveProfile(
+        {
           name: form.name.trim(),
           licence_holder: form.licence_holder.trim(),
           address: form.address.trim(),
@@ -79,25 +70,17 @@ export default function Profile() {
           drug_licences: form.drug_licences.map((l) => l.trim()).filter(Boolean),
           pharmacist_name: form.pharmacist_name.trim(),
           pharmacist_reg_no: form.pharmacist_reg_no.trim(),
-          extra_fields: form.extra_fields
-            .map((f) => ({ label: f.label.trim(), value: f.value.trim() }))
-            .filter((f) => f.label),
+          extra_fields: form.extra_fields.map((f) => ({ label: f.label.trim(), value: f.value.trim() })).filter((f) => f.label),
           hospital_mode: form.hospital_mode,
           published: form.published,
-          pharmacist_photo_path: path,
-        })
-        .eq('id', pharmacy.id)
-        .select('id')
-      fail(error)
-      if (!data?.length) throw new Error('Your changes were not saved. Sign in again and retry.')
-      const old = pharmacy.pharmacist_photo_path
-      if (old && old !== path) await supabase.storage.from(PHOTO_BUCKET).remove([old])
+        },
+        { blob: photo?.blob ?? null, remove: removePhoto },
+      )
       setPhoto(null)
       setRemovePhoto(false)
       await reload()
-      notify('Profile saved. The public page now shows these details.')
+      notify(base === '/demo' ? 'Profile saved. Open “See customer page” to check it.' : 'Profile saved. The public page now shows these details.')
     } catch (err) {
-      if (uploaded) await supabase.storage.from(PHOTO_BUCKET).remove([uploaded])
       setErrors({ form: (err as Error).message })
     } finally {
       setBusy(false)
@@ -156,7 +139,7 @@ export default function Profile() {
               <div className="flex size-24 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-500">No photo</div>
             )}
             <div className="min-w-0">
-              <Field label="Pharmacist photograph" error={errors.photo} hint="JPG, PNG or WebP. It is shown publicly.">
+              <Field label="Pharmacist photograph" error={errors.photo} hint={base === '/demo' ? 'JPG, PNG or WebP. In this demo it stays in your browser.' : 'JPG, PNG or WebP. It is shown publicly.'}>
                 {(a) => (
                   <input
                     {...a}

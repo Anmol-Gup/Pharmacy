@@ -1,15 +1,13 @@
 import { useState } from 'react'
 import { Empty, ErrorState, Loading, Pagination, usePaged } from '../../components/ui'
-import { fail } from '../../lib/data'
 import { downloadCsv, HEADERS, previewImport, toPayload, type ImportRow } from '../../lib/import'
-import { supabase } from '../../lib/supabase'
-import { useAdmin } from './Layout'
+import { useAdmin } from './Dashboard'
 
 const LABELS = { new: 'New', update: 'Update', unchanged: 'No change', error: 'Error' }
 const TONES = { new: 'text-brand-700', update: 'text-sky-700', unchanged: 'text-slate-500', error: 'text-red-700' }
 
 export default function Import() {
-  const { pharmacy, medicines, reload, notify } = useAdmin()
+  const { pharmacy, medicines, actions, reload, notify } = useAdmin()
   const hospital = pharmacy.hospital_mode
   const [rows, setRows] = useState<ImportRow[] | null>(null)
   const [fileName, setFileName] = useState('')
@@ -39,8 +37,7 @@ export default function Import() {
     setBusy('importing')
     setError('')
     try {
-      const { data, error } = await supabase.rpc('save_medicines', { items: rows.map((r) => toPayload(r.input, hospital)), src: 'bulk' })
-      fail(error)
+      const data = await actions.importRows(rows.map((r) => toPayload(r.input, hospital)))
       await reload()
       setRows(null)
       notify(`Import complete: ${data.added} added, ${data.updated} updated, ${data.unchanged} unchanged. Stock date updated.`)

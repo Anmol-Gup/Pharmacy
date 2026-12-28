@@ -6,10 +6,10 @@ import type { Medicine } from '../../lib/data'
 import { formatMoney } from '../../lib/format'
 import { downloadCsv, toPayload } from '../../lib/import'
 import { checkMedicine, MEDICINE_FIELDS, type Errors, type MedicineInput } from '../../lib/validate'
-import { useStock } from './Layout'
+import { useAdmin } from './Dashboard'
 
 export default function Medicines() {
-  const { pharmacy, medicines, stock, privateDemo, reload, notify } = useStock()
+  const { pharmacy, medicines, actions, base, reload, notify } = useAdmin()
   const filters = useStockFilters(medicines)
   const paged = usePaged(filters.rows, filters.key)
   const [editing, setEditing] = useState<Medicine | 'new' | null>(null)
@@ -23,7 +23,7 @@ export default function Medicines() {
     setBusyId(m.id)
     setError('')
     try {
-      await stock.setAvailability(m.id, !m.available)
+      await actions.setAvailability(m.id, !m.available)
       await reload()
     } catch (e) {
       setError((e as Error).message)
@@ -39,7 +39,7 @@ export default function Medicines() {
           <button className="btn btn-outline" disabled={!medicines.length} onClick={() => downloadCsv('stock.csv', medicines, hospital)}>
             Export CSV
           </button>
-          {!privateDemo && <Link className="btn btn-outline" to="/admin/import">Bulk upload</Link>}
+          <Link className="btn btn-outline" to={`${base}/import`}>Bulk upload</Link>
           <button className="btn btn-primary" onClick={() => setEditing('new')}>Add medicine</button>
         </div>
       </div>
@@ -48,7 +48,7 @@ export default function Medicines() {
 
       <div className="card">
         {medicines.length === 0 ? (
-          <Empty title="No medicines yet">Add your first medicine.</Empty>
+          <Empty title="No medicines yet">Add your first medicine or upload a file.</Empty>
         ) : (
           <>
             <StockFilters {...filters.props} />
@@ -131,7 +131,7 @@ export default function Medicines() {
           action="Delete"
           onClose={() => setDeleting(null)}
           onConfirm={async () => {
-            await stock.remove(deleting.id)
+            await actions.remove(deleting.id)
             await reload()
             notify(`${deleting.name} deleted.`)
           }}
@@ -142,7 +142,7 @@ export default function Medicines() {
 }
 
 function MedicineForm({ medicine, onClose, onSaved }: { medicine: Medicine | null; onClose: () => void; onSaved: (m: string) => Promise<void> }) {
-  const { pharmacy, medicines, stock } = useStock()
+  const { pharmacy, medicines, actions } = useAdmin()
   const hospital = pharmacy.hospital_mode
   const [form, setForm] = useState<MedicineInput>({
     name: medicine?.name ?? '',
@@ -166,7 +166,7 @@ function MedicineForm({ medicine, onClose, onSaved }: { medicine: Medicine | nul
     if (Object.keys(found).length) return
     setBusy(true)
     try {
-      await stock.save({ ...toPayload(form, hospital), id: medicine?.id }, medicine ? 'edit' : 'add')
+      await actions.save({ ...toPayload(form, hospital), id: medicine?.id }, medicine ? 'edit' : 'add')
       await onSaved(`${form.name.trim()} ${medicine ? 'updated' : 'added'}.`)
     } catch (err) {
       setErrors({ form: (err as Error).message })
