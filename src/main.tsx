@@ -1,0 +1,47 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { Empty, ErrorState } from './components/ui'
+import './index.css'
+import { configured } from './lib/supabase'
+import Import from './pages/admin/Import'
+import AdminLayout from './pages/admin/Layout'
+import Medicines from './pages/admin/Medicines'
+import Overview from './pages/admin/Overview'
+import Profile from './pages/admin/Profile'
+import Qr from './pages/admin/Qr'
+import Home from './pages/Home'
+import PublicPharmacy from './pages/PublicPharmacy'
+
+const NotFound = () => (
+  <main className="mx-auto max-w-xl px-4 py-16">
+    <Empty title="Page not found">
+      <Link className="btn-link" to="/">Go to the home page</Link>
+    </Empty>
+  </main>
+)
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    {configured ? (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/pharmacy/:slug" element={<PublicPharmacy />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Overview />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="medicines" element={<Medicines />} />
+            <Route path="import" element={<Import />} />
+            <Route path="qr" element={<Qr />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    ) : (
+      <main className="mx-auto max-w-xl p-6">
+        <ErrorState message="Supabase is not configured. Run “npm run env:local” or fill in .env.local (see README)." />
+      </main>
+    )}
+  </StrictMode>,
+)
